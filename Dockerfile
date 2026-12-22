@@ -5,6 +5,9 @@ COPY frontend/package.json frontend/
 COPY backend/package.json backend/
 RUN npm install --prefix frontend --no-audit --no-fund && npm install --prefix backend --omit=dev --no-audit --no-fund
 COPY frontend/ frontend/
+COPY backend/ backend/
+COPY database/ database/
+RUN npm test --prefix backend
 RUN npm run build --prefix frontend
 FROM node:22-bookworm-slim
 WORKDIR /app
