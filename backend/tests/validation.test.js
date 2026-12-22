@@ -1,0 +1,10 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { money, validMoney, validDate, validMonth, validPassword } from '../src/validation.js';
+test('money rounds a decimal to cents',()=>assert.equal(money(2.345),235));
+test('money accepts two decimal places',()=>assert.equal(validMoney(31.50),true));
+test('money rejects sub-cent, zero and negative values',()=>[0.001,0,-3,Infinity,NaN].forEach(v=>assert.equal(validMoney(v),false)));
+test('date accepts leap day only in leap years',()=>{assert.ok(validDate('2024-02-29'));assert.ok(!validDate('2026-02-29'))});
+test('date rejects impossible days',()=>assert.ok(!validDate('2026-04-31')));
+test('month validates calendar range',()=>{assert.ok(validMonth('2026-12'));assert.ok(!validMonth('2026-13'))});
+test('password enforces bcrypt byte limit',()=>{assert.ok(validPassword('password123'));assert.ok(!validPassword('a'.repeat(73)));assert.ok(!validPassword('😀'.repeat(19)));assert.ok(!validPassword('short'))});
