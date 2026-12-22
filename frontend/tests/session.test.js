@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
+globalThis.sessionStorage=storage();globalThis.localStorage=storage();globalThis.window=new EventTarget();
+const {request,setToken,authToken}=await import('../src/api.js');
+const respond=(status,data)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json'}});
+test('profile update sends the current session token',async()=>{setToken('current');globalThis.fetch=async(_,o)=>{assert.equal(o.headers.Authorization,'Bearer current');assert.equal(o.method,'PATCH');assert.deepEqual(JSON.parse(o.body),{name:'Updated'});return respond(200,{user:{id:1,name:'Updated'}})};assert.equal((await request('/auth/me',{method:'PATCH',body:{name:'Updated'}})).user.name,'Updated')});
+test('late unauthorized response cannot destroy a newer login',async()=>{setToken('old');let resolve;globalThis.fetch=()=>new Promise(r=>resolve=r);const pending=request('/auth/me');setToken('new');resolve(respond(401,{error:'Expired'}));await assert.rejects(pending,/session changed/i);assert.equal(authToken(),'new')});
+test('expired session clears credentials and dispatches one sign-out',async()=>{setToken('expired',true);let events=0;const listener=()=>events++;window.addEventListener('moneta:unauthorized',listener);globalThis.fetch=async()=>respond(401,{error:'Expired'});await assert.rejects(request('/auth/me'),/session ended/i);assert.equal(authToken(),null);assert.equal(localStorage.getItem('moneta_token'),null);assert.equal(events,1);window.removeEventListener('moneta:unauthorized',listener)});
+test('public login errors cannot invalidate an existing session',async()=>{setToken('existing');globalThis.fetch=async(_,o)=>{assert.equal(o.headers.Authorization,undefined);return respond(401,{error:'Incorrect email or password'})};await assert.rejects(request('/auth/login',{method:'POST',body:{}}),/Incorrect/);assert.equal(authToken(),'existing')});
+test('network error preserves the existing session',async()=>{setToken('existing');globalThis.fetch=async()=>{throw Error('offline')};await assert.rejects(request('/auth/me'),/Could not reach/);assert.equal(authToken(),'existing')});

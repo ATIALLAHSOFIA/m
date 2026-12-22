@@ -8,6 +8,7 @@ COPY frontend/ frontend/
 COPY backend/ backend/
 COPY database/ database/
 RUN npm test --prefix backend
+RUN node --test frontend/tests/*.test.js
 RUN npm run build --prefix frontend
 FROM node:22-bookworm-slim
 WORKDIR /app
