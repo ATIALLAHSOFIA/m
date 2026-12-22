@@ -1,0 +1,5 @@
+const API=import.meta.env.VITE_API_URL||'/api';
+let token=sessionStorage.getItem('moneta_token')||localStorage.getItem('moneta_token');
+export function setToken(value,remember=false){token=value;sessionStorage.removeItem('moneta_token');localStorage.removeItem('moneta_token');if(value)(remember?localStorage:sessionStorage).setItem('moneta_token',value);}
+export async function request(path,{method='GET',body,...options}={}){const response=await fetch(`${API}${path}`,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},...(body!==undefined?{body:JSON.stringify(body)}:{}),...options});if(response.status===204)return null;const data=await response.json().catch(()=>({error:'Invalid server response'}));if(!response.ok){if(response.status===401 && !path.startsWith('/auth/login')){setToken(null);window.dispatchEvent(new Event('moneta:unauthorized'));}throw new Error(data.error||`Request failed (${response.status})`);}return data;}
+export const authToken=()=>token;
