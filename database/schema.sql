@@ -21,3 +21,7 @@ CREATE TABLE IF NOT EXISTS savings_goals (
 
 CREATE TABLE IF NOT EXISTS oauth_nonces(nonce TEXT PRIMARY KEY,expires_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS google_identities(google_sub TEXT PRIMARY KEY,user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE);
+CREATE INDEX IF NOT EXISTS idx_transactions_category ON transactions(category_id);
+CREATE INDEX IF NOT EXISTS idx_budgets_category ON budgets(category_id);
+CREATE INDEX IF NOT EXISTS idx_audit_user ON sessions_audit(user_id);
+CREATE INDEX IF NOT EXISTS idx_goals_user ON savings_goals(user_id);
