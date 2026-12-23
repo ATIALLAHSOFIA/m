@@ -12,7 +12,7 @@ after(async()=>{await new Promise(resolve=>server.close(resolve));db.close()});
 const url='http://127.0.0.1:'+server.address().port+'/api';
 let token,second,admin,tx,budget,goal,cat,custom,userId,otherId;
 const password='Test-only-password-123';
-async function call(path,method='GET',body,auth=token){const r=await fetch(url+path,{method,headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});return {status:r.status,data:r.status===204?null:await r.json().catch(()=>null)}}
+async function call(path,method='GET',body,auth=token){const r=await fetch(url+path,{method,headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});const envelope=r.status===204?null:await r.json().catch(()=>null);if(envelope){assert.equal(typeof envelope.code,'number');assert.equal(typeof envelope.message,'string');assert.ok('data' in envelope);assert.equal(envelope.code===0,r.ok)}return {status:r.status,data:envelope?.data??null,envelope}}
 test('health',async()=>assert.equal((await call('/health')).status,200));
 test('registration and validation',async()=>{assert.equal((await call('/auth/register','POST',{name:'Test',email:'bad',password:'short'},null)).status,400);const r=await call('/auth/register','POST',{name:'Alex Test',email:'alex@example.test',password},null);assert.equal(r.status,201);token=r.data.token;userId=r.data.user.id;assert.equal(r.data.user.role,'user');assert.equal((await call('/auth/register','POST',{name:'Alex Test',email:'alex@example.test',password},null)).status,409)});
 test('correct and incorrect password login',async()=>{assert.equal((await call('/auth/login','POST',{email:'alex@example.test',password:'incorrect-123'},null)).status,401);assert.equal((await call('/auth/login','POST',{email:'alex@example.test',password},null)).status,200)});
@@ -32,3 +32,32 @@ test('Google sign-in refuses unconfigured requests',async()=>{assert.equal((awai
 test('delete records and verify removal',async()=>{for(const [path,id] of [['transactions',tx],['budgets',budget],['goals',goal],['categories',custom]])assert.equal((await call('/'+path+'/'+id,'DELETE')).status,204);assert.equal((await call('/transactions')).data.length,0);assert.equal((await call('/budgets')).data.length,0);assert.equal((await call('/goals')).data.length,0)});
 test('profile rejects invalid names, persists valid changes and protects other users',async()=>{assert.equal((await call('/auth/me','PATCH',{name:'   '})).status,400);let r=await call('/auth/me','PATCH',{name:'  Settings Verified  ',role:'admin',email:'bad@example.test'});assert.equal(r.status,200);assert.equal(r.data.user.name,'Settings Verified');assert.equal(r.data.user.role,'user');assert.equal(r.data.user.email,'alex@example.test');r=await call('/auth/me');assert.equal(r.data.user.name,'Settings Verified');assert.equal((await call('/auth/password','PATCH',{currentPassword:'incorrect',newPassword:'Valid-test-password-123'})).status,400);assert.equal((await call('/auth/password','PATCH',{currentPassword:password,newPassword:password})).status,400)});
 test('password change and logout revoke sessions',async()=>{const r=await call('/auth/login','POST',{email:'alex@example.test',password},null);const oldSession=r.data.token;assert.equal((await call('/auth/password','PATCH',{currentPassword:password,newPassword:'New-test-password-456'})).status,200);assert.equal((await call('/auth/me','GET',undefined,oldSession)).status,401);assert.equal((await call('/auth/login','POST',{email:'alex@example.test',password:'New-test-password-456'},null)).status,200);assert.equal((await call('/auth/logout','POST')).status,200);assert.equal((await call('/auth/me')).status,401)});
+
+test('administrator can complete full personal CRUD and detail flow for every business module',async()=>{
+ const c=await call('/categories','POST',{name:'Admin travel',kind:'expense'},admin);assert.equal(c.status,201);const category_id=c.data.id;
+ for (const [type,body,update] of [
+  ['transactions',{title:'Admin test',amount:13,kind:'expense',category_id,date:'2026-12-12',note:'E2E'}, {title:'Updated admin test',amount:15}],
+  ['budgets',{category_id,amount:100,month:'2026-12'},{amount:180}],
+  ['goals',{name:'Admin goal',target:100,saved:10},{saved:30}],
+  ['categories',{name:'Admin misc',kind:'expense'},{name:'Updated admin misc'}],
+ ]){
+  const created=await call('/'+type,'POST',body,admin);assert.equal(created.status,201);const path='/'+type+'/'+created.data.id;
+  assert.equal((await call(path,'GET',undefined,admin)).status,200);
+  assert.equal((await call(path,'PUT',{...body,...update},admin)).status,200);
+  assert.equal((await call(path,'GET',undefined,second)).status,401); // session revoked during admin account edit
+  assert.equal((await call(path,'DELETE',undefined,admin)).status,204);
+  assert.equal((await call(path,'GET',undefined,admin)).status,404);
+ }
+ assert.equal((await call('/categories/'+category_id,'DELETE',undefined,admin)).status,204);
+});
+test('record detail and list pagination protect ownership and validate page size',async()=>{
+ const r=await call('/auth/login','POST',{email:'updated@example.test',password},null);assert.equal(r.status,200);const other=r.data.token;
+ const c=await call('/categories','POST',{name:'Private category',kind:'expense'},other);assert.equal(c.status,201);
+ assert.equal((await call('/categories/'+c.data.id,'GET',undefined,admin)).status,404);
+ assert.equal((await call('/categories/'+c.data.id,'GET',undefined,other)).data.name,'Private category');
+ const p=await call('/categories?page=1&pageSize=2','GET',undefined,other);
+ assert.equal(p.status,200);assert.equal(p.data.items.length,2);assert.ok(p.data.total>=10);
+ assert.equal((await call('/categories?page=0','GET',undefined,other)).status,400);
+ const filtered=await call('/categories?search=private&page=1&pageSize=10','GET',undefined,other);
+ assert.equal(filtered.data.total,1);
+});

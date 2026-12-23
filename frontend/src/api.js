@@ -19,7 +19,7 @@ export async function request(path,{method='GET',body,...options}={}){
  if(!publicRequest&&sentToken!==token)throw new Error('Your session changed. Please try again.');
  if(response.status===204)return null;
  const data=await response.json().catch(()=>({error:'Invalid server response'}));
- if(!response.ok){if(response.status===401&&!publicRequest&&sentToken&&sentToken===token)throw endSession('Your session ended. Please sign in again.');const e=new Error(data.error||'Request failed ('+response.status+')');e.status=response.status;throw e;}
- return data;
+ if(!response.ok){if(response.status===401&&!publicRequest&&sentToken&&sentToken===token)throw endSession('Your session ended. Please sign in again.');const e=new Error(data.message||data.error||'Request failed ('+response.status+')');e.status=response.status;throw e;}
+ return data?.code===0&&Object.prototype.hasOwnProperty.call(data,'data')?data.data:data;
 }
 export const authToken=()=>token;
