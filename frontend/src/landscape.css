@@ -1,0 +1,185 @@
+/* A single landscape spans the header and welcome section. */
+:root {
+  --paper:#fcf8ed; --ink:#201c37; --copy:#4f485b; --accent:#6743d8;
+  --glass:rgba(255,253,248,.83); --line:#30234525; --soft:#eee8fa;
+  --vista:url('/moneta-hills.webp'); --night:0;
+}
+:root[data-theme=dark] {
+  --paper:#12122b; --ink:#fcf8ff; --copy:#d4cfe4; --accent:#c7aeff;
+  --glass:rgba(34,32,62,.89); --line:#e0d9ff32; --soft:#383155;
+  --vista:url('/moneta-night.webp'); --night:1; color-scheme:dark;
+}
+html,body,.loading-page {background-color:var(--paper)}
+.public-site {
+  --welcome-ink:var(--ink); --welcome-muted:var(--copy);
+  --welcome-violet:var(--accent); --welcome-soft:var(--soft);
+  --header:clamp(80px,6.9vw,114px);
+  font-family:'DM Sans Variable',system-ui,sans-serif;
+  color:var(--ink); background:var(--paper);
+}
+.scenery {
+  position:fixed; inset:0; pointer-events:none; z-index:-1;
+  background:var(--vista) right bottom / cover no-repeat;
+  opacity:.22;
+}
+.public-home .scenery {opacity:.17}
+[data-theme=dark] .scenery {opacity:.32}
+.public-site .wrap {width:min(86%,1600px);margin-inline:auto}
+.public-site .site-header {
+  height:var(--header);position:relative;z-index:5;gap:clamp(12px,2vw,38px);border:0;
+  display:grid;grid-template-columns:1fr auto 1fr;
+}
+.public-site .logo-button {justify-self:start;display:flex}
+.public-site .brand,.public-home .site-header .brand,.public-home .site-footer .brand,.loading-page .brand {
+  font:800 clamp(25px,2.1vw,34px)/1 'DM Sans Variable',sans-serif;
+  color:var(--ink);letter-spacing:-.055em;direction:ltr;gap:10px
+}
+.public-site .brand .brand-mark {background:#6946e5;color:white;border:0;width:1.28em;height:1.28em;border-radius:31%;box-shadow:none}
+.public-site .brand .brand-dot {color:var(--accent);margin-left:-9px}
+.public-site .site-nav {margin:0;gap:clamp(16px,2.4vw,46px)}
+.public-site .site-header :is(.site-nav button,.text-link,.mobile-toggle) {font-size:clamp(14px,1.1vw,19px);font-weight:600;color:var(--ink);white-space:nowrap}
+.public-site .site-header :is(.site-nav button,.text-link):hover {color:var(--accent);opacity:1}
+.public-site .header-actions {justify-self:end;gap:clamp(10px,1.45vw,26px)}
+.public-site .site-header .btn-cream,.public-site .panorama .welcome-primary,.public-site .welcome-dark {
+  font-size:clamp(14px,1.06vw,19px);background:#6742d8;border:0;color:white;border-radius:50px;white-space:nowrap;
+  min-height:clamp(43px,3.5vw,58px);padding:0 clamp(20px,1.75vw,34px);
+}
+.public-site .site-header .btn-cream:hover,.public-site .welcome-dark:hover,.public-site .panorama .welcome-primary:hover {background:#5231bd}
+.display-controls,.locale-switch,.theme-switch {display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+.display-controls {gap:4px}
+.locale-switch,.theme-switch {position:relative;min-height:40px;border-radius:24px;cursor:pointer}
+.locale-switch {font-size:14px;font-weight:650;gap:5px;padding:0 8px;white-space:nowrap}
+.locale-switch select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.locale-switch select option {color:var(--ink);background:var(--paper)}
+.locale-switch:focus-within {outline:2px solid var(--accent);outline-offset:2px}
+.theme-switch {width:40px;padding:0}
+.locale-switch:hover,.theme-switch:hover {background:var(--soft)}
+.panorama {mask-image:linear-gradient(black calc(100% - clamp(48px,6vw,120px)),transparent);position:relative;isolation:isolate;overflow:hidden;margin-top:calc(-1 * var(--header));min-height:max(610px,54vw);display:flex;align-items:flex-start;background:var(--paper)}
+.panorama-art,.scene-day,.scene-night,.scene-original {position:absolute;inset:0;pointer-events:none}
+.panorama-art {z-index:-1;top:auto;aspect-ratio:1672/941;bottom:0;width:100%;mask-image:linear-gradient(to bottom,black 0% 91%,transparent 100%)}
+.scene-day,.scene-night,.scene-original {background-size:100% 100%;background-repeat:no-repeat}
+.scene-day {background-image:url('/moneta-hills.webp')}
+.scene-night {background-image:url('/moneta-night.webp');opacity:var(--night);transition:opacity .45s ease}
+/* Retain the original landscape pixels, excluding the screenshot's typography, controls and bottom toolbar.
+   The extended plate below supplies clean sky and the foreground beyond the bottom edge. */
+.scene-original {
+  bottom:auto;aspect-ratio:1887/855;background-image:url('/moneta-hills-original.webp');
+  clip-path:polygon(0 82%,31% 82%,31% 64%,41% 64%,41% 51%,51% 51%,51% 14%,100% 14%,100% 92.8%,89% 92.8%,89% 100%,0 100%);
+  mask-image:linear-gradient(to bottom,transparent 14%,black 21% 89%,transparent 99%);
+}
+.public-site .panorama-copy {margin-block:0;padding-top:clamp(120px,10.25vw,215px);padding-bottom:120px}
+.panorama h1 {font:500 clamp(74px,7.5vw,160px)/1.04 'Bodoni Moda Variable',Georgia,serif;letter-spacing:-.075em;margin:0 0 2vw -.035em}
+.panorama h1 em {font-family:inherit;font-weight:450;font-style:italic;letter-spacing:-.075em;color:var(--accent)}
+.panorama-copy>p {max-width:min(34vw,660px);margin:0;color:var(--copy);font-size:clamp(18px,1.55vw,32px);line-height:1.5;letter-spacing:-.018em}
+.panorama-actions {display:flex;gap:clamp(10px,1.1vw,20px);margin-top:clamp(24px,2.65vw,56px)}
+.public-site .panorama .welcome-button {border-radius:50px;box-shadow:none;padding:0 clamp(25px,2.15vw,42px);min-height:clamp(52px,4vw,76px);font-size:clamp(15px,1.14vw,23px);gap:10px;white-space:nowrap}
+.panorama .welcome-secondary {border-color:color-mix(in srgb,var(--ink) 42%,transparent);color:var(--ink);background:color-mix(in srgb,var(--paper) 75%,transparent)}
+.panorama .welcome-secondary:hover {background:var(--soft)}
+.public-site :is(.welcome-feature,.welcome-preview,.about-note,.auth-panel,.feature-card) {background:var(--glass);border:1px solid var(--line);color:var(--ink);backdrop-filter:blur(10px)}
+.public-site :is(.welcome-showcase,.site-footer,.welcome-cta) {background:color-mix(in srgb,var(--glass) 42%,transparent);border-color:var(--line);color:var(--ink)}
+.public-site .welcome-cta {background:var(--glass);border:1px solid var(--line)}
+.welcome-cta .welcome-primary {background:#6742d8;color:white;border-radius:50px}
+.welcome-cta .welcome-primary:hover {background:#5231bd}
+.public-site .welcome-main h2 {font:550 clamp(34px,3.75vw,72px)/1.12 'Bodoni Moda Variable',Georgia,serif;letter-spacing:-.055em}
+.public-site .welcome-showcase h2 em {font-style:italic;color:var(--accent)}
+.public-site :is(.welcome-cta p,.welcome-showcase-copy li,.welcome-preview-heading small,.welcome-preview-stats>div:not(.welcome-preview-balance) small,.welcome-preview-stats>div:not(.welcome-preview-balance) span,.welcome-preview-title span,.welcome-bar-month,.welcome-chart-legend,.welcome-preview-goal>small,.welcome-preview-goal>span,.footer-main p,.footer-links button,.footer-bottom,.sublead,.auth-copy p,.about-note p,.feature-card p,.auth-panel>p,.auth-panel-top,.auth-security,.google-auth small,.auth-divider,.password-strength) {color:var(--copy)}
+.public-site :is(.welcome-questions,.welcome-questions details,.footer-bottom,.welcome-preview-top,.welcome-preview-stats>div,.welcome-preview-chart,.welcome-preview-goal,.auth-security) {border-color:var(--line)}
+.public-site :is(.footer-links strong,.auth-panel h2,.subpage h1) {color:var(--ink)}
+.public-site :is(.welcome-showcase-copy li svg,.welcome-faq-plus,.welcome-preview-title svg,.welcome-preview-brand svg,.auth-switch button,.back-link,.subpage em,.eyebrow,.auth-copy em,.footer-links button:hover,.password-wrap button) {color:var(--accent)}
+.public-site :is(.welcome-preview-label,.welcome-preview-date,.welcome-goal-icon,.feature-icon) {background:var(--soft);color:var(--accent)}
+.public-site .welcome-preview-stats strong {direction:ltr;text-align:start}
+.public-site .site-footer {padding-block:42px 26px}
+.public-site .site-footer button {font-size:14px}
+.public-site .auth-panel {box-shadow:0 18px 65px #32264e18}
+.public-site .auth-panel input,.public-site .google-fallback {color:var(--ink);background:var(--paper);border-color:var(--line)}
+.public-site .auth-panel input::placeholder {color:var(--copy);opacity:.85}
+.public-site .auth-panel input[type=email] {direction:ltr}
+.public-site .auth-panel .auth-symbol {display:none}
+.public-site .auth-panel .google-fallback {opacity:.8}
+.public-site .site-nav.visible {background:var(--paper);border-color:var(--line)}
+.public-site .welcome-features {padding-top:45px}
+.public-site .welcome-showcase-copy h2 {max-width:560px}
+.app-shell .dash-main {position:relative;isolation:isolate;background:var(--paper)}
+.app-shell .dash-main .dash-content {background:transparent}
+.app-shell .dash-main .scenery {opacity:.135}
+.dark-mode .dash-main .scenery {opacity:.24}
+.app-shell .dash-main .dash-card {background:color-mix(in srgb,var(--glass) 94%,var(--paper))}
+.app-shell .dash-main .settings-card .locale-switch {border:1px solid var(--line)}
+[dir=rtl] :is(.panorama-art,.scenery) {transform:scaleX(-1)}
+[dir=rtl] :is(.public-site,.app-shell) :is(h1,h2,h3,em,.eyebrow,.breadcrumb,.stat-top,.sidebar-tag) {letter-spacing:normal}
+[dir=rtl] .public-site :is(h1,h2,em) {font-family:Tahoma,Arial,sans-serif;font-style:normal;line-height:1.25}
+[dir=rtl] .panorama h1 {font-size:clamp(62px,6.5vw,142px);font-weight:700}
+[dir=rtl] .panorama h1 em {font-weight:600}
+[dir=rtl] .welcome-preview-stats strong {text-align:right}
+[dir=rtl] :is(.side-nav button,.user-pill,.data-table,.profile-bottom,.dash-brand,.site-nav button) {text-align:right}
+[dir=rtl] .password-wrap button {right:auto;left:10px}
+[dir=rtl] .password-wrap input {padding-left:40px;padding-right:12px}
+[dir=rtl] .settings-toggle span {direction:ltr}
+[lang=zh-Hans] .panorama h1,[lang=zh-Hans] .welcome-main h2 {font-family:'Songti SC','Noto Serif CJK SC',serif;line-height:1.18;letter-spacing:-.04em}
+[lang=zh-Hans] .panorama h1 {font-size:clamp(58px,6.5vw,130px)}
+[lang=zh-Hans] .panorama h1 em {font-style:normal}
+@media(min-width:801px){.app-shell .sidebar {z-index:1}}
+@media(min-width:1900px){.public-site .wrap {width:86%}}
+@media(max-width:1120px){
+  .public-site .wrap {width:91%}
+  .public-site .site-header {gap:10px;grid-template-columns:auto 1fr auto}
+  .public-site .site-nav {gap:12px;justify-self:center}
+  .public-site .header-actions {gap:8px}
+  .public-site .site-header .btn-cream {padding-inline:16px}
+  .panorama-art {mask-image:linear-gradient(to bottom,transparent,black 14% 91%,transparent)}
+  .panorama-copy>p {max-width:39vw}
+}
+@media(max-width:950px){
+  .public-site .site-header {grid-template-columns:1fr auto auto}
+  .public-site .site-nav {display:none;position:absolute;inset:calc(100% - 6px) 0 auto;flex-direction:column;align-items:stretch;gap:0;z-index:10;border-radius:16px;border:1px solid var(--line);box-shadow:0 12px 35px #1511321a;padding:12px 20px}
+  .public-site .site-nav.visible {display:flex}
+  .public-site .site-header .site-nav button {padding:13px 4px;text-align:start}
+  .public-site .mobile-toggle,.public-site .public-mobile-login {display:flex}
+  .public-site .header-actions .text-link {display:none}
+  .panorama {min-height:640px}
+  .panorama-copy>p {max-width:44vw}
+  .panorama-art {width:115%;left:auto;right:-3%}
+  [dir=rtl] .panorama-art {left:-3%;right:auto}
+  .panorama h1 {font-size:8.6vw}
+}
+@media(max-width:800px){
+  [dir=rtl] .app-shell .sidebar:not(.sidebar-open){transform:translateX(100%)}
+  .public-site .wrap {width:90%}
+  .public-site .panorama-copy {padding-top:100px}
+  .panorama-copy>p {max-width:46vw}
+  .panorama-art {width:125%;right:-6%}
+  [dir=rtl] .panorama-art {left:-6%}
+  .public-site .panorama .welcome-button {min-height:48px;padding-inline:19px;font-size:14px}
+}
+@media(max-width:680px){
+  .public-site {--header:70px}
+  .public-site .site-header {gap:4px}
+  .public-site .header-actions {margin:0}
+  .public-site .site-header .header-actions .btn {display:none}
+  .public-site .site-header .brand {font-size:23px;gap:7px}
+  .public-site .brand .brand-dot {margin-left:-6px}
+  .public-site .site-header .brand-mark svg {width:18px}
+  .public-site .mobile-toggle {padding:6px}
+  .display-controls {gap:0}
+  .public-site .panorama-copy {padding:calc(var(--header) + 23px) 0 calc(80vw + 18px);text-align:center}
+  .panorama {min-height:0}
+  .panorama-art {width:169%;right:-10%;mask-image:linear-gradient(transparent 0%,black 19% 91%,transparent 100%)}
+  [dir=rtl] .panorama-art {left:-10%}
+  .panorama h1,[dir=rtl] .panorama h1,[lang=zh-Hans] .panorama h1 {font-size:clamp(40px,12.6vw,78px);margin:0 0 20px;line-height:1.1}
+  [dir=rtl] .panorama h1 {line-height:1.36}
+  .panorama-copy>p {max-width:370px;font-size:clamp(16px,4.45vw,19px);margin-inline:auto}
+  .panorama-actions {justify-content:center;gap:10px}
+  .public-site .panorama .welcome-button {padding-inline:17px;font-size:14px;gap:6px;width:auto;min-height:48px}
+  .public-site .welcome-features {padding-top:30px}
+  .public-site .welcome-feature {padding:20px}
+  .public-site .welcome-main h2 {font-size:34px}
+  .panorama .welcome-secondary svg {width:17px}
+  .public-site .auth-layout {padding-top:28px}
+  .public-site .auth-panel {min-width:0}
+  .scenery {background-size:auto 80%;background-position:78% bottom;mask-image:linear-gradient(transparent 20%,black 44%)}
+}
+@media(max-width:365px){
+  .public-site .panorama .welcome-button {font-size:13px;padding-inline:12px}
+  .public-site .site-header .brand {font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){.scene-night {transition:none}}
