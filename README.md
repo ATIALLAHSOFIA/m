@@ -1,23 +1,19 @@
 # Moneta — T-06 Personal Finance & Budget Tracker
+A full-stack React/Vite + Express personal finance project, built for Software Project Training.
+**Live:** https://moneta-web-production-171d6927.up.railway.app/
 
-This repository documents the Moneta full-stack finance tracker for Software Project Training.
+## Course deliverables
+- [Design report: architecture, ER diagram and wireframes](docs/DESIGN.md)
+- [REST API contract](docs/API.md)
+- [Physical database schema](database/schema.sql)
+- [Requirements/flow notes](docs/USE_CASES.md)
+- [Development acceptance audit](docs/DEVELOPMENT.md)
+- Source, tests and Railway Dockerfile in this repository.
 
-## Scope
-- React/Vite frontend and an Express/SQLite backend
-- bcrypt password hashing, JWT authentication, user/admin roles
-- Transactions, categories and monthly budgets with CRUD
-- Charts, filtering, CSV export, account management
-- SRS, ER model, REST API contract and test plan
+## Run locally
+Node.js 22+ and npm are required. Install dependencies with `npm install` followed by `npm run install:all` (see package.json), then copy backend/.env.example to backend/.env and choose a private JWT_SECRET of at least 32 characters. Set optional ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters); the server creates an admin only when that email does not already exist. Never commit secrets. Run `npm run dev` and visit http://localhost:5173. Run `npm test --prefix backend`, `node --test frontend/tests/*.test.js`, and `npm run build --prefix frontend`.
 
-## Development workflow
-1. Install Node.js 20+.
-2. Download and extract the Moneta source ZIP attached in the project conversation.
-3. In the project directory, run `npm install` and `npm run install:all`.
-4. Copy `backend/.env.example` to `backend/.env` and set a unique 32+ character JWT_SECRET.
-5. Start the application with `npm run dev`; open http://localhost:5173.
-6. Run `npm test` and `npm run build --prefix frontend` once dependencies are installed.
+Railway runs Dockerfile with a persistent database volume /data and JWT_SECRET configured in service variables. The build runs automated tests before deployment. SQLite data is retained; Drizzle ORM handles record CRUD. Google OAuth requires a valid client ID and authorized web origin.
 
-## Coursework
-The course requires ≥12 REST endpoints, ≥5 related SQL tables, 3 CRUD modules, 2 roles, ≥15 functional tests, ≥5 unit tests, ≥5 frontend screens, and ≥20 genuine Git commits by both partners.
-
-**Status:** The source is packaged separately and has not yet been synced into this repository. This README does not claim the application has been deployed or tested. Team members must review, understand, and commit work they personally perform. AI assistance is permitted by the course but should not be misrepresented.
+## Git workflow
+Feature work should be versioned with meaningful real commits; team members review, understand and commit their own contributions. The 20-commit/both-partner requirement is a team-history checkpoint, not something to artificially manufacture.

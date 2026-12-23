@@ -32,6 +32,6 @@ export function createRecordService(db){
 export function paginate(rows,query){
  if(query.page===undefined&&query.pageSize===undefined)return rows;
  const page=Number(query.page??1),pageSize=Number(query.pageSize??10);
- if(!Number.isSafeInteger(page)||page<1||!Number.isSafeInteger(pageSize)||pageSize<1||pageSize>100){const e=new Error('Invalid pagination. Use page >= 1 and pageSize 1–100.');e.httpStatus=400;throw e;}
+ if(Array.isArray(query.page)||Array.isArray(query.pageSize)||!Number.isSafeInteger(page)||page<1||!Number.isSafeInteger(pageSize)||pageSize<1||pageSize>100){const e=new Error('Invalid pagination. Use page >= 1 and pageSize 1–100.');e.httpStatus=400;throw e;}
  return {items:rows.slice((page-1)*pageSize,page*pageSize),page,pageSize,total:rows.length,totalPages:Math.ceil(rows.length/pageSize)};
 }
